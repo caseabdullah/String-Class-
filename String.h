@@ -1,5 +1,7 @@
 #ifndef STRING_H
 #define STRING_H
+#include<iostream>
+using namespace std;
 
 class String
 {
@@ -47,5 +49,8 @@ public:
 	String& operator =(const long long int num);
 	String& operator =(const double num);
 };
+
+istream& operator >>(istream&, String& inp);
+ostream& operator <<(ostream&, const String& out);
 
 #endif
