@@ -21,13 +21,12 @@ void String::resize(int newCap)
 	char* temp = new char[newCap];
 
 	if (data != nullptr) {
-		for (int i = 0; i < (size < newCap ? size - 1 : newCap-1); i++)
+		for (int i = 0; i < (size < newCap ? size: newCap); i++)
 		{
 			temp[i] = data[i];
 		}
-		(*this).~String();
+		delete[]data;
 	}
-	temp[newCap - 1] = '\0';
 	data = temp;
 	size = newCap;
 }
@@ -84,7 +83,7 @@ String::String(const char* str) : String()
 String::String(const String& str) :String()
 {
 	if (str.data == nullptr) {
-		(*this).~String();
+		return;
 	}
 	data = new char[str.size];
 	size = str.size;
@@ -569,10 +568,10 @@ long long int String::convertToInteger() const
 		return 0;
 	}
 	bool neg = data[0] == '-';
-	if (neg?1:0 >= size - 1)
+	if (neg ? 1 : 0 >= size - 1)
 		return 0;
 
-	for (int i = neg?1:0; i < size - 1; i++)
+	for (int i = neg ? 1 : 0; i < size - 1; i++)
 	{
 		if (data[i] < '0' || data[i]>'9' || data == nullptr)
 		{
@@ -735,3 +734,14 @@ String& String::operator=(const double num)
 	return *this;
 }
 
+istream& operator>>(istream& abc, String& inp)
+{
+	inp.input();
+	return abc;
+}
+
+ostream& operator<<(ostream& abc, const String& out)
+{
+	out.display();
+	return abc;
+}
