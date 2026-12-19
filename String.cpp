@@ -21,7 +21,7 @@ void String::resize(int newCap)
 	char* temp = new char[newCap];
 
 	if (data != nullptr) {
-		for (int i = 0; i < (size < newCap ? size: newCap); i++)
+		for (int i = 0; i < (size < newCap ? size : newCap); i++)
 		{
 			temp[i] = data[i];
 		}
@@ -80,6 +80,13 @@ String::String(const char* str) : String()
 	return;
 }
 
+String::String(String&& str)
+{
+	data = str.data;
+	size = str.size;
+	str.~String();
+}
+
 String::String(const String& str) :String()
 {
 	if (str.data == nullptr) {
@@ -121,6 +128,14 @@ String& String::operator=(const String& str)
 	{
 		data[i] = str.data[i];
 	}
+	return *this;
+}
+
+String& String::operator=(String&& str)
+{
+	data = str.data;
+	size = str.size;
+	str.~String();
 	return *this;
 }
 
@@ -383,6 +398,11 @@ void String::trim()
 	trimRight();
 }
 
+String::operator bool() const
+{
+	return !(*this);
+}
+
 void String::makeUpper()
 {
 	if (!(*this))
@@ -560,32 +580,6 @@ String String::right(const int count)
 	return right;
 }
 
-long long int String::convertToInteger() const
-{
-
-	if (!(*this))
-	{
-		return 0;
-	}
-	bool neg = data[0] == '-';
-	if (neg ? 1 : 0 >= size - 1)
-		return 0;
-
-	for (int i = neg ? 1 : 0; i < size - 1; i++)
-	{
-		if (data[i] < '0' || data[i]>'9' || data == nullptr)
-		{
-			return 0;
-		}
-	}
-	long long int num = 0;
-	for (int i = neg ? 1 : 0; i < size - 1; i++)
-	{
-		num = (num * 10) + (data[i] - '0');
-	}
-	return neg ? num * -1 : num;
-}
-
 String String:: operator +(const String& s2) const
 {
 	if (data == nullptr && s2.data == nullptr)
@@ -744,4 +738,68 @@ ostream& operator<<(ostream& abc, const String& out)
 {
 	out.display();
 	return abc;
+}
+
+String::operator long long int() const
+{
+	if (!(*this))
+	{
+		return 0;
+	}
+	bool neg = data[0] == '-';
+
+	for (int i = neg ? 1 : 0; i < size - 1; i++)
+	{
+		if (data[i] < '0' || data[i]>'9')
+		{
+			return 0;
+		}
+	}
+	long long int num = 0;
+	for (int i = neg ? 1 : 0; i < size - 1; i++)
+	{
+		num = (num * 10) + (data[i] - '0');
+	}
+	return neg ? num * -1 : num;
+}
+
+String::operator bool() const
+{
+	return data != nullptr && data[0] != '\0';
+}
+
+String::operator double() const
+{
+	if (!(*this))
+		return 0.0;
+
+	bool neg = data[0] == '-';
+	double num = 0.0;
+	double fraction = 0.1;
+	bool decimal = false;
+
+	for (int i = neg ? 1 : 0; i < size - 1; i++)
+	{
+		if (data[i] == '.')
+		{
+			if (decimal)
+				return 0.0;
+
+			decimal = true;
+		}
+		else if (data[i] >= '0' && data[i] <= '9')
+		{
+			if (!decimal)
+				num = num * 10 + (data[i] - '0');
+			else
+			{
+				num += (data[i] - '0') * fraction;
+				fraction /= 10;
+			}
+		}
+		else
+			return 0.0;
+	}
+
+	return neg ? -num : num;
 }
